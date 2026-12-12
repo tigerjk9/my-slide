@@ -1,4 +1,4 @@
-/* viewer/viewer.js — 발표 페이지 동작(화살표·목차·QR·전체화면). build.js 가 index.html 안에 끼워 넣는다. */
+/* viewer/viewer.js — 발표 페이지 동작(화살표·목차·QR·전체화면·도움말). build.js 가 index.html 안에 끼워 넣는다. */
 (function () {
   'use strict';
 
@@ -20,12 +20,16 @@
   const tocBtn = $('tocBtn');
   const qrBtn = $('qrBtn');
   const fsBtn = $('fsBtn');
+  const helpBtn = $('helpBtn');
   const toc = $('toc');
   const qr = $('qr');
   const qrCode = $('qrCode');
   const qrUrl = $('qrUrl');
   const qrHint = $('qrHint');
   const copyBtn = $('copyBtn');
+  const help = $('help');
+  const helpClose = $('helpClose');
+  const rotateHint = $('rotateHint');
   const scrim = $('scrim');
   const tocItems = Array.from(toc.querySelectorAll('.toc-item'));
 
@@ -48,7 +52,7 @@
 
   /* ---------- 슬라이드 이동 ---------- */
   function indexFromHash() {
-    const n = parseInt(location.hash.slice(1), 10);
+    const n = parseInt(location.hash.slice(1).replace(/^slide-?/i, ''), 10); // #3 과 #slide-3 둘 다
     return Number.isFinite(n) ? n - 1 : 0;
   }
 
@@ -65,8 +69,9 @@
 
     counter.textContent = `${index + 1} / ${total}`;
     progress.style.width = `${((index + 1) / total) * 100}%`;
-    prevBtn.disabled = index === 0;
-    nextBtn.disabled = index === total - 1;
+    // disabled 대신 aria-disabled: 끝 장에 닿아도 버튼에 있던 초점이 사라지지 않는다
+    prevBtn.setAttribute('aria-disabled', String(index === 0));
+    nextBtn.setAttribute('aria-disabled', String(index === total - 1));
     tocItems.forEach((b) => b.classList.toggle('is-current', Number(b.dataset.go) === index));
 
     const hash = `#${index + 1}`;
@@ -85,6 +90,8 @@
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const onButton = e.target instanceof Element && e.target.closest('button');
+    if (e.key === 'Tab') { trapFocus(e); return; }
+    if (isOpen(toc) && moveInToc(e.key)) { e.preventDefault(); return; }
     switch (e.key) {
       case 'ArrowRight': case 'ArrowDown': case 'PageDown':
         e.preventDefault(); next(); break;
@@ -95,8 +102,9 @@
         e.preventDefault(); prev(); break;
       case 'Home': e.preventDefault(); go(0); break;
       case 'End': e.preventDefault(); go(total - 1); break;
-      case 'Escape': closeAll(); break;
+      case 'Escape': closeAll(true); break;
       case 'f': case 'F': toggleFullscreen(); break;
+      case '?': e.preventDefault(); togglePanel(help, helpBtn); break;
       default: break;
     }
   });
@@ -112,9 +120,12 @@
     if (dx < 0) next(); else prev();
   }, { passive: true });
 
-  /* ---------- 목차·QR 패널 ---------- */
+  /* ---------- 목차·QR·도움말 패널 ---------- */
+  const PANELS = [[toc, tocBtn], [qr, qrBtn], [help, helpBtn]];
   const isOpen = (panel) => panel.classList.contains('is-open');
-  const anyOpen = () => isOpen(toc) || isOpen(qr);
+  const anyOpen = () => PANELS.some(([panel]) => isOpen(panel));
+  const openPanel = () => (PANELS.find(([panel]) => isOpen(panel)) || [])[0];
+  let opener = null; // 패널을 닫으면 초점을 돌려줄 곳
 
   function setOpen(panel, btn, open) {
     panel.classList.toggle('is-open', open);
@@ -123,29 +134,72 @@
     scrim.hidden = !anyOpen();
     if (open) { showChrome(); clearTimeout(hideTimer); } else { armHide(); }
   }
-  function closeAll() {
-    setOpen(toc, tocBtn, false);
-    setOpen(qr, qrBtn, false);
+  // restoreFocus: 패널 안에 있던 초점을 연 버튼으로 되돌린다(Esc·바깥 클릭)
+  function closeAll(restoreFocus) {
+    const wasOpen = openPanel();
+    PANELS.forEach(([panel, btn]) => setOpen(panel, btn, false));
+    const lost = !document.activeElement || document.activeElement === document.body ||
+      (wasOpen && wasOpen.contains(document.activeElement));
+    if (restoreFocus && wasOpen && lost && opener) opener.focus();
+  }
+  // 하나를 열면 나머지는 닫는다. 연 뒤에는 초점을 패널 안으로 옮긴다.
+  function togglePanel(panel, btn) {
+    const open = !isOpen(panel);
+    if (!open) { closeAll(true); return; }
+    PANELS.forEach(([p, b]) => { if (p !== panel) setOpen(p, b, false); });
+    opener = btn.offsetParent ? btn : (document.activeElement !== document.body ? document.activeElement : null);
+    setOpen(panel, btn, true);
+    if (panel === qr) renderQr();
+    const target = panel === toc ? (tocItems[current] || tocItems[0]) : panel === qr ? copyBtn : helpClose;
+    if (target) target.focus();
+  }
+  function focusables(panel) {
+    return Array.from(panel.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])'))
+      .filter((el) => !el.disabled && el.getClientRects().length);
+  }
+  // 패널이 열려 있으면 Tab·Shift+Tab 이 패널 안에서만 돈다
+  function trapFocus(e) {
+    const panel = openPanel();
+    if (!panel) return;
+    const items = focusables(panel);
+    if (!items.length) { e.preventDefault(); panel.focus(); return; }
+    const i = items.indexOf(document.activeElement);
+    const last = items.length - 1;
+    if (i === -1 || (!e.shiftKey && i === last) || (e.shiftKey && i === 0)) {
+      e.preventDefault();
+      items[i === -1 ? 0 : (e.shiftKey ? last : 0)].focus();
+    }
+  }
+  // 목차가 열려 있을 때 ↑ ↓ Home End 는 장을 넘기지 않고 목차 항목 사이를 움직인다
+  function moveInToc(key) {
+    const i = tocItems.indexOf(document.activeElement);
+    const from = i === -1 ? Math.max(0, current) : i;
+    const to = { ArrowDown: from + 1, ArrowUp: from - 1, Home: 0, End: tocItems.length - 1 }[key];
+    if (to === undefined) return false;
+    const item = tocItems[Math.max(0, Math.min(tocItems.length - 1, to))];
+    if (item) item.focus();
+    return true;
   }
 
-  tocBtn.addEventListener('click', () => {
-    const open = !isOpen(toc);
-    setOpen(qr, qrBtn, false);
-    setOpen(toc, tocBtn, open);
-    if (open) (tocItems[current] || tocItems[0]).focus();
-  });
-  qrBtn.addEventListener('click', () => {
-    const open = !isOpen(qr);
-    setOpen(toc, tocBtn, false);
-    setOpen(qr, qrBtn, open);
-    if (open) renderQr();
-  });
-  scrim.addEventListener('click', closeAll);
+  tocBtn.addEventListener('click', () => togglePanel(toc, tocBtn));
+  qrBtn.addEventListener('click', () => togglePanel(qr, qrBtn));
+  helpBtn.addEventListener('click', () => togglePanel(help, helpBtn));
+  helpClose.addEventListener('click', () => closeAll(true));
+  scrim.addEventListener('click', () => closeAll(true));
   toc.addEventListener('click', (e) => {
     const item = e.target.closest('.toc-item');
     if (!item) return;
     go(Number(item.dataset.go));
     closeAll();
+    tocBtn.focus(); // 닫힌 목차 안에 초점이 남지 않게 목차 버튼으로
+  });
+
+  /* ---------- 휴대폰 세로 화면 안내(닫으면 이번 방문 동안 다시 안 보임) ---------- */
+  const HINT_KEY = 'deck-rotate-hint-closed';
+  try { if (sessionStorage.getItem(HINT_KEY)) rotateHint.classList.add('is-dismissed'); } catch (err) { /* 저장소를 못 쓰면 그냥 보인다 */ }
+  $('rotateClose').addEventListener('click', () => {
+    rotateHint.classList.add('is-dismissed');
+    try { sessionStorage.setItem(HINT_KEY, '1'); } catch (err) { /* 무시 */ }
   });
 
   /* ---------- QR: 지금 페이지 주소 ---------- */

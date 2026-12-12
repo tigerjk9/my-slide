@@ -39,13 +39,19 @@
     <button type="button" class="nav-btn" id="nextBtn" aria-label="다음 슬라이드" title="다음 (→)">→</button>
   </div>
   <div class="bar-right">
-    <button type="button" class="tool-btn" id="tocBtn" aria-expanded="false" aria-controls="toc">목차</button>
-    <button type="button" class="tool-btn" id="qrBtn" aria-expanded="false" aria-controls="qr">QR</button>
+    <button type="button" class="tool-btn" id="tocBtn" aria-expanded="false" aria-controls="toc" aria-haspopup="dialog" title="목차 보기 · 원하는 장으로 바로 가기">목차</button>
+    <button type="button" class="tool-btn" id="qrBtn" aria-expanded="false" aria-controls="qr" aria-haspopup="dialog" title="QR 코드로 이 페이지 나누기">QR</button>
     <button type="button" class="tool-btn" id="fsBtn" aria-pressed="false" title="전체화면 (F)">전체화면</button>
+    <button type="button" class="tool-btn help-btn" id="helpBtn" aria-expanded="false" aria-controls="help" aria-haspopup="dialog" aria-label="단축키 도움말" title="단축키 도움말 (?)">?</button>
   </div>
 </nav>
 
-<aside class="toc" id="toc" role="dialog" aria-label="목차" aria-hidden="true">
+<div class="rotate-hint" id="rotateHint" role="note">
+  <p class="rotate-text"><strong>휴대폰을 가로로 돌리면 슬라이드가 크게 보여요.</strong><br>화면을 좌우로 밀면 앞뒤 장으로 넘어가요.</p>
+  <button type="button" class="rotate-close" id="rotateClose" aria-label="안내 닫기" title="안내 닫기">×</button>
+</div>
+
+<aside class="toc" id="toc" role="dialog" aria-modal="true" aria-label="목차" aria-hidden="true">
   <header class="toc-head">
     <p class="toc-kicker">{{subtitle}}</p>
     <h2 class="toc-title">{{title}}</h2>
@@ -56,11 +62,26 @@
   </ol>
 </aside>
 
-<aside class="qr" id="qr" role="dialog" aria-label="현재 페이지 QR 코드" aria-hidden="true">
+<aside class="qr" id="qr" role="dialog" aria-modal="true" aria-label="현재 페이지 QR 코드" aria-hidden="true" tabindex="-1">
   <div class="qr-code" id="qrCode"></div>
   <p class="qr-url" id="qrUrl"></p>
   <p class="qr-hint" id="qrHint">휴대전화 카메라로 스캔하면 이 발표 페이지가 열립니다.</p>
   <button type="button" class="link-btn" id="copyBtn">주소 복사</button>
+</aside>
+
+<aside class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+  <h2 class="help-title" id="helpTitle">이렇게 넘겨 보세요</h2>
+  <dl class="help-list">
+    <dt><kbd>→</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd></dt><dd>다음 장</dd>
+    <dt><kbd>←</kbd> <kbd>PageUp</kbd> <kbd>Backspace</kbd></dt><dd>이전 장</dd>
+    <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>첫 장 · 마지막 장</dd>
+    <dt><kbd>F</kbd></dt><dd>전체화면 켜기 · 끄기</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd></dt><dd>목차가 열려 있을 때 장 고르기</dd>
+    <dt><kbd>Esc</kbd></dt><dd>열린 창 닫기</dd>
+    <dt><kbd>?</kbd></dt><dd>이 도움말 열기 · 닫기</dd>
+    <dt>휴대폰 · 태블릿</dt><dd>화면을 좌우로 밀어 넘기기</dd>
+  </dl>
+  <button type="button" class="link-btn" id="helpClose">닫기</button>
 </aside>
 
 <div class="scrim" id="scrim" hidden></div>
