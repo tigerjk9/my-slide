@@ -6,6 +6,14 @@
 <title>{{title}} · {{subtitle}}</title>
 <meta name="description" content="{{title}} — {{subtitle}} · {{presenter}} · {{date}}">
 <meta name="generator" content="build.js ({{built_at}})">
+<meta name="theme-color" content="#121b17">
+<!-- 메신저 공유 미리보기. 배포 주소가 정해지지 않아 og:url·og:image(절대 주소가 필요)는 넣지 않았다. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{{title}} · {{subtitle}}">
+<meta property="og:description" content="{{subtitle}} 발표 자료입니다. {{presenter}} · {{date}}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23121b17'/%3E%3Crect x='6' y='9' width='5' height='16' fill='%232e5c49'/%3E%3Crect x='12' y='6' width='4' height='19' fill='%23a8442b'/%3E%3Crect x='17' y='10' width='5' height='15' fill='%23dfae55'/%3E%3Cpath d='M23 25h3l-1.5-14h-3z' fill='%23f6f1e6'/%3E%3Crect x='4' y='25' width='24' height='2' fill='%23f6f1e6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
@@ -47,12 +55,13 @@
 </nav>
 
 <div class="rotate-hint" id="rotateHint" role="note">
-  <p class="rotate-text"><strong>휴대폰을 가로로 돌리면 슬라이드가 크게 보여요.</strong><br>화면을 좌우로 밀면 앞뒤 장으로 넘어가요.</p>
+  <p class="rotate-text"><strong>화면을 아래로 내리면 다음 장이 이어집니다.</strong><br>휴대폰을 가로로 돌리면 한 장씩 크게 볼 수 있습니다.</p>
   <button type="button" class="rotate-close" id="rotateClose" aria-label="안내 닫기" title="안내 닫기">×</button>
 </div>
 
-<aside class="toc" id="toc" role="dialog" aria-modal="true" aria-label="목차" aria-hidden="true">
+<aside class="toc" id="toc" role="dialog" aria-label="목차" aria-hidden="true">
   <header class="toc-head">
+    <button type="button" class="toc-close" id="tocClose" aria-label="목차 닫기" title="목차 닫기 (Esc)">×</button>
     <p class="toc-kicker">{{subtitle}}</p>
     <h2 class="toc-title">{{title}}</h2>
     <p class="toc-meta">{{presenter}} · {{date}}</p>
@@ -60,26 +69,35 @@
   <ol class="toc-list">
 {{toc}}
   </ol>
+  <footer class="toc-foot">
+    <button type="button" class="link-btn" id="printBtn">인쇄 · PDF로 저장</button>
+    <p class="toc-foot-note">A4 가로 한 쪽에 한 장씩 나옵니다. 학부모님께 나눠 드릴 때 씁니다.</p>
+  </footer>
 </aside>
 
-<aside class="qr" id="qr" role="dialog" aria-modal="true" aria-label="현재 페이지 QR 코드" aria-hidden="true" tabindex="-1">
+<aside class="qr" id="qr" role="dialog" aria-label="현재 페이지 QR 코드" aria-hidden="true" tabindex="-1">
   <div class="qr-code" id="qrCode"></div>
   <p class="qr-url" id="qrUrl"></p>
   <p class="qr-hint" id="qrHint">휴대전화 카메라로 스캔하면 이 발표 페이지가 열립니다.</p>
-  <button type="button" class="link-btn" id="copyBtn">주소 복사</button>
+  <div class="qr-actions">
+    <button type="button" class="link-btn" id="copyBtn">주소 복사</button>
+    <button type="button" class="link-btn" id="qrBigBtn" aria-pressed="false" title="투사 화면에 QR을 크게 띄웁니다">크게 보기</button>
+  </div>
 </aside>
 
-<aside class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+<aside class="help" id="help" role="dialog" aria-labelledby="helpTitle" aria-hidden="true">
   <h2 class="help-title" id="helpTitle">이렇게 넘겨 보세요</h2>
   <dl class="help-list">
-    <dt><kbd>→</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd></dt><dd>다음 장</dd>
-    <dt><kbd>←</kbd> <kbd>PageUp</kbd> <kbd>Backspace</kbd></dt><dd>이전 장</dd>
+    <dt><kbd>→</kbd> <kbd>↓</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd></dt><dd>다음 장</dd>
+    <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>PageUp</kbd> <kbd>Backspace</kbd></dt><dd>이전 장</dd>
     <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>첫 장 · 마지막 장</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> …</dt><dd>그 번호의 장으로 바로 가기</dd>
     <dt><kbd>F</kbd></dt><dd>전체화면 켜기 · 끄기</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>P</kbd></dt><dd>인쇄 · PDF 저장 (한 쪽에 한 장)</dd>
     <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd></dt><dd>목차가 열려 있을 때 장 고르기</dd>
     <dt><kbd>Esc</kbd></dt><dd>열린 창 닫기</dd>
     <dt><kbd>?</kbd></dt><dd>이 도움말 열기 · 닫기</dd>
-    <dt>휴대폰 · 태블릿</dt><dd>화면을 좌우로 밀어 넘기기</dd>
+    <dt>휴대폰 · 태블릿</dt><dd>화면을 좌우로 밀어 넘기기 · 휴대폰을 세로로 들면 아래로 내려 읽기</dd>
   </dl>
   <button type="button" class="link-btn" id="helpClose">닫기</button>
 </aside>

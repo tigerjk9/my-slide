@@ -1,4 +1,4 @@
-/* viewer/viewer.js — 발표 페이지 동작(화살표·목차·QR·전체화면·도움말). build.js 가 index.html 안에 끼워 넣는다. */
+/* viewer/viewer.js — 발표 페이지 동작(화살표·목차·QR·전체화면·도움말·내려 읽기·인쇄). build.js 가 index.html 안에 끼워 넣는다. */
 (function () {
   'use strict';
 
@@ -27,6 +27,8 @@
   const qrUrl = $('qrUrl');
   const qrHint = $('qrHint');
   const copyBtn = $('copyBtn');
+  const qrBigBtn = $('qrBigBtn');
+  const printBtn = $('printBtn');
   const help = $('help');
   const helpClose = $('helpClose');
   const rotateHint = $('rotateHint');
@@ -35,6 +37,10 @@
 
   let current = -1;
   let hideTimer = 0;
+  let reading = false; // 휴대폰 세로: 장을 위아래로 이어 붙여 내려 읽는다
+  const readingQuery = window.matchMedia('(orientation: portrait) and (max-width: 699px)');
+  const canHover = window.matchMedia('(hover: hover)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   if (!total) {
     counter.textContent = '0 / 0';
@@ -43,6 +49,11 @@
 
   /* ---------- 화면 맞춤: 1280×720 무대를 통째로 축소·확대 ---------- */
   function fit() {
+    if (reading) { // 내려 읽기: 장마다 화면 폭에 맞춘다
+      stage.style.transform = '';
+      stage.style.setProperty('--fit', String(stage.clientWidth / SLIDE_W));
+      return;
+    }
     const scale = Math.min(wrap.clientWidth / SLIDE_W, wrap.clientHeight / SLIDE_H);
     stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
   }
@@ -56,14 +67,15 @@
     return Number.isFinite(n) ? n - 1 : 0;
   }
 
-  function go(target) {
+  // scroll: 내려 읽기에서 그 장으로 화면을 옮길지(스크롤로 장이 바뀐 때는 false)
+  function go(target, { scroll = true, behavior = 'smooth' } = {}) {
     const index = Math.max(0, Math.min(total - 1, target));
-    if (index === current) return;
+    if (index === current) { if (reading && scroll) scrollToSlide(index, behavior); return; }
 
     stage.dataset.dir = index > current ? 'next' : 'prev';
     slides.forEach((el, i) => {
       el.classList.toggle('is-active', i === index);
-      el.setAttribute('aria-hidden', String(i !== index));
+      el.setAttribute('aria-hidden', String(!reading && i !== index));
     });
     current = index;
 
@@ -79,6 +91,7 @@
       try { history.replaceState(null, '', hash); } catch (err) { location.hash = hash; }
     }
     if (isOpen(qr)) renderQr(); // 주소가 바뀌었으니 QR도 새로 그린다
+    if (reading && scroll) scrollToSlide(index, behavior);
   }
   const next = () => go(current + 1);
   const prev = () => go(current - 1);
@@ -86,6 +99,7 @@
   prevBtn.addEventListener('click', prev);
   nextBtn.addEventListener('click', next);
   window.addEventListener('hashchange', () => go(indexFromHash()));
+  slides.forEach((el, i) => { el.dataset.page = `${i + 1} / ${total}`; }); // 인쇄할 때 쪽 아래에 찍는 번호
 
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -105,20 +119,66 @@
       case 'Escape': closeAll(true); break;
       case 'f': case 'F': toggleFullscreen(); break;
       case '?': e.preventDefault(); togglePanel(help, helpBtn); break;
-      default: break;
+      default:
+        if (/^[1-9]$/.test(e.key) && Number(e.key) <= total) go(Number(e.key) - 1); // 숫자 키: 그 장으로
+        break;
     }
   });
 
-  // 터치: 좌우로 밀어서 넘기기
-  let touchStartX = null;
-  wrap.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
-  wrap.addEventListener('touchend', (e) => {
-    if (touchStartX === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    touchStartX = null;
-    if (Math.abs(dx) < 50) return;
-    if (dx < 0) next(); else prev();
+  // 터치: 좌우로 밀어서 넘기기(위아래로 미는 것은 내려 읽기 스크롤로 둔다)
+  function onSwipe(el, handler) {
+    let start = null;
+    el.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; start = [t.clientX, t.clientY]; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (!start) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start[0];
+      const dy = t.clientY - start[1];
+      start = null;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) handler(dx);
+    }, { passive: true });
+  }
+  onSwipe(wrap, (dx) => { if (dx < 0) next(); else prev(); });
+
+  /* ---------- 휴대폰 세로: 내려 읽기 ---------- */
+  let programmatic = false; // 버튼·키로 옮기는 동안에는 스크롤 위치로 장을 다시 고르지 않는다
+  let releaseTimer = 0;
+  function holdScroll() {
+    programmatic = true;
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { programmatic = false; }, 200);
+  }
+  function scrollToSlide(i, behavior) {
+    holdScroll();
+    slides[i].scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : behavior });
+  }
+  // 화면 위쪽(장 높이의 절반 지점)에 걸친 장이 지금 장
+  function slideAtScroll() {
+    const line = 12 + slides[0].getBoundingClientRect().height / 2;
+    const i = slides.findIndex((el) => el.getBoundingClientRect().bottom > line);
+    return i === -1 ? total - 1 : i;
+  }
+  let scrollFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (!reading) return;
+    if (programmatic) { holdScroll(); return; }
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      if (!reading || programmatic) return; // 화면을 돌리는 중이면 이미 한 장씩 보기로 바뀌었을 수 있다
+      go(slideAtScroll(), { scroll: false });
+    });
   }, { passive: true });
+  function setReading(on) {
+    reading = on;
+    document.documentElement.classList.toggle('reading', on);
+    slides.forEach((el, i) => el.setAttribute('aria-hidden', String(!on && i !== current)));
+    fit();
+    if (on && current >= 0) scrollToSlide(current, 'auto');
+  }
+  const onReadingChange = () => setReading(readingQuery.matches);
+  if (readingQuery.addEventListener) readingQuery.addEventListener('change', onReadingChange);
+  else readingQuery.addListener(onReadingChange); // 옛 사파리
 
   /* ---------- 목차·QR·도움말 패널 ---------- */
   const PANELS = [[toc, tocBtn], [qr, qrBtn], [help, helpBtn]];
@@ -131,6 +191,7 @@
     panel.classList.toggle('is-open', open);
     panel.setAttribute('aria-hidden', String(!open));
     btn.setAttribute('aria-expanded', String(open));
+    if (panel === qr && !open) setQrBig(false); // 다음에 열 때는 작은 말풍선부터
     scrim.hidden = !anyOpen();
     if (open) { showChrome(); clearTimeout(hideTimer); } else { armHide(); }
   }
@@ -157,18 +218,16 @@
     return Array.from(panel.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])'))
       .filter((el) => !el.disabled && el.getClientRects().length);
   }
-  // 패널이 열려 있으면 Tab·Shift+Tab 이 패널 안에서만 돈다
+  // 패널이 열려 있으면 Tab·Shift+Tab 이 패널과 아래 조작 막대 안에서만 돈다.
+  // 패널은 모달이 아니다: 목차·QR을 연 채로 막대의 ← → 로 장을 넘길 수 있다(QR 주소도 따라 바뀐다).
   function trapFocus(e) {
     const panel = openPanel();
     if (!panel) return;
-    const items = focusables(panel);
-    if (!items.length) { e.preventDefault(); panel.focus(); return; }
+    const items = focusables(panel).concat(focusables(bar));
+    e.preventDefault();
     const i = items.indexOf(document.activeElement);
-    const last = items.length - 1;
-    if (i === -1 || (!e.shiftKey && i === last) || (e.shiftKey && i === 0)) {
-      e.preventDefault();
-      items[i === -1 ? 0 : (e.shiftKey ? last : 0)].focus();
-    }
+    const n = items.length;
+    items[i === -1 ? 0 : (i + (e.shiftKey ? n - 1 : 1)) % n].focus();
   }
   // 목차가 열려 있을 때 ↑ ↓ Home End 는 장을 넘기지 않고 목차 항목 사이를 움직인다
   function moveInToc(key) {
@@ -185,6 +244,9 @@
   qrBtn.addEventListener('click', () => togglePanel(qr, qrBtn));
   helpBtn.addEventListener('click', () => togglePanel(help, helpBtn));
   helpClose.addEventListener('click', () => closeAll(true));
+  $('tocClose').addEventListener('click', () => closeAll(true));
+  onSwipe(toc, (dx) => { if (dx > 0) closeAll(true); }); // 목차를 오른쪽으로 밀어 닫기
+  printBtn.addEventListener('click', () => { closeAll(); tocBtn.focus(); window.print(); });
   scrim.addEventListener('click', () => closeAll(true));
   toc.addEventListener('click', (e) => {
     const item = e.target.closest('.toc-item');
@@ -254,6 +316,14 @@
     }
   }
 
+  // 투사 화면용 크게 보기
+  function setQrBig(on) {
+    qr.classList.toggle('is-big', on);
+    qrBigBtn.setAttribute('aria-pressed', String(on));
+    qrBigBtn.textContent = on ? '작게 보기' : '크게 보기';
+  }
+  qrBigBtn.addEventListener('click', () => setQrBig(!qr.classList.contains('is-big')));
+
   copyBtn.addEventListener('click', async () => {
     const original = '주소 복사';
     try {
@@ -291,7 +361,8 @@
     clearTimeout(hideTimer);
     if (!document.fullscreenElement || anyOpen()) return;
     hideTimer = setTimeout(() => {
-      if (bar.matches(':hover')) { armHide(); return; }
+      // 마우스가 막대 위에 있으면 기다린다. 터치 화면은 누른 뒤에도 :hover 가 남으므로 보지 않는다.
+      if (canHover.matches && bar.matches(':hover')) { armHide(); return; }
       document.body.classList.add('chrome-hidden');
     }, HIDE_CHROME_AFTER);
   }
@@ -300,5 +371,6 @@
   });
 
   /* ---------- 시작 ---------- */
-  go(indexFromHash());
+  setReading(readingQuery.matches);
+  go(indexFromHash(), { behavior: 'auto' });
 })();

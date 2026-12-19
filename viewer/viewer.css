@@ -6,7 +6,7 @@
   --v-dusk: #121b17;
   --v-dusk-2: #1a2621;
   --v-honey: #dfae55;
-  --v-clay: #c2573b;
+  --v-clay: #a8442b; /* assets/slide-theme.css 의 --clay 와 같은 값 */
   --v-ink: #1f2e2a;
   --v-ink-soft: #5c6c66;
   --v-line: rgba(246, 241, 230, 0.14);
@@ -70,14 +70,14 @@ body.chrome-hidden .bar { transform: translateY(100%); }
   color: rgba(246, 241, 230, .75);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.counter { font: 500 13px/1 var(--v-font); color: rgba(246, 241, 230, .55); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.counter { font: 500 13px/1 var(--v-font); color: rgba(246, 241, 230, .72); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .bar-center { display: flex; gap: 8px; }
 .bar-right  { display: flex; justify-content: flex-end; gap: 8px; }
 
 .nav-btn, .tool-btn, .toc-item, .link-btn { font-family: inherit; cursor: pointer; }
 .nav-btn, .tool-btn {
-  height: 34px; border: 1px solid rgba(246, 241, 230, .22); border-radius: 2px;
+  height: 34px; border: 1px solid rgba(246, 241, 230, .45); border-radius: 2px; /* 테두리도 배경과 3:1 이상 */
   background: transparent; color: var(--v-cream);
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
@@ -106,7 +106,13 @@ body.chrome-hidden .bar { transform: translateY(100%); }
   z-index: 30;
 }
 .toc.is-open { transform: none; visibility: visible; transition-delay: 0s; }
-.toc-head { padding: 36px 32px 24px; border-bottom: 3px solid var(--v-ink); }
+.toc-head { position: relative; padding: 36px 56px 24px 32px; border-bottom: 3px solid var(--v-ink); }
+.toc-close {
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0;
+  border: 0; background: transparent; color: var(--v-ink-soft);
+  font: 400 26px/1 var(--v-font); cursor: pointer;
+}
+.toc-close:hover { color: var(--v-ink); }
 .toc-kicker { margin: 0; font: 700 12px/1 var(--v-font); letter-spacing: .22em; color: var(--v-clay); }
 .toc-title  { margin: 12px 0 0; font: 900 24px/1.25 var(--v-serif); letter-spacing: -.01em; word-break: keep-all; }
 .toc-meta   { margin: 14px 0 0; font-size: 13px; color: var(--v-ink-soft); }
@@ -123,6 +129,9 @@ body.chrome-hidden .bar { transform: translateY(100%); }
 .toc-num { font: 700 14px/1 var(--v-serif); letter-spacing: .06em; color: var(--v-ink-soft); }
 .toc-item.is-current, .toc-item.is-current .toc-num { color: var(--v-clay); }
 .toc-item.is-current { font-weight: 700; }
+.toc-foot { padding: 14px 32px 18px; border-top: 1px solid rgba(31, 46, 42, .12); }
+.toc-foot .link-btn { margin-top: 0; min-height: 44px; }
+.toc-foot-note { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--v-ink-soft); word-break: keep-all; }
 
 /* ---- QR 말풍선 ---- */
 .qr {
@@ -146,6 +155,20 @@ body.chrome-hidden .bar { transform: translateY(100%); }
   color: var(--v-ink); font-size: 13px;
   text-decoration: underline; text-underline-offset: 3px;
 }
+.qr-actions { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+
+/* 투사 화면용: QR 을 화면 가운데 크게 */
+.qr.is-big {
+  left: 0; right: 0; top: 0; bottom: var(--bar-h); width: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 3vh 24px; box-sizing: border-box; border: 0; text-align: center;
+}
+.qr.is-big .qr-code { padding: 2vh; }
+.qr.is-big .qr-code svg { width: min(58vh, 80vw); height: min(58vh, 80vw); }
+.qr.is-big .qr-url  { max-width: 80vw; font-size: clamp(13px, 2.2vh, 22px); }
+.qr.is-big .qr-hint { max-width: 80vw; font: 700 clamp(16px, 3.2vh, 32px)/1.4 var(--v-serif); }
+.qr.is-big .qr-actions { justify-content: center; }
+.qr.is-big .link-btn { font-size: clamp(13px, 1.8vh, 18px); }
 
 /* ---- 단축키 도움말 ---- */
 .help {
@@ -191,8 +214,23 @@ body.chrome-hidden .bar { transform: translateY(100%); }
 }
 .rotate-hint.is-dismissed, body.chrome-hidden .rotate-hint { display: none; }
 
+/* ---- 휴대폰 세로: 장을 위아래로 이어 붙여 내려 읽기 (viewer.js 가 html.reading 을 붙인다) ---- */
+html.reading, html.reading body { height: auto; overflow: visible; }
+html.reading body { overflow-x: hidden; }
+/* 아래 여백: 마지막 장도 화면 맨 위까지 올라오게(장 높이 = (화면 폭 − 24px) × 9/16) */
+html.reading .stage-wrap { position: static; padding: 12px 12px max(calc(var(--bar-h) + 96px), calc(100vh - (100vw - 24px) * .5625 - 12px)); }
+html.reading .stage { position: static; width: auto; height: auto; transform: none; will-change: auto; }
+html.reading .deck-slide {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  margin-bottom: 12px; scroll-margin-top: 12px;
+  opacity: 1; visibility: visible; transform: none; transition: none;
+}
+html.reading .deck-slide .slide { transform: scale(var(--fit, .3)); transform-origin: 0 0; }
+html.reading .deck-slide.is-active { outline: 2px solid var(--v-honey); outline-offset: 3px; }
+
 /* ---- 터치 화면: 손가락으로 누르기 쉬운 크기(44px) ---- */
 @media (pointer: coarse), (max-width: 640px) {
+  .link-btn { min-height: 44px; }
   .nav-btn { width: 44px; height: 44px; }
   .tool-btn { height: 44px; }
   .help-btn { width: 44px; }
@@ -217,4 +255,31 @@ body.chrome-hidden .bar { transform: translateY(100%); }
 
 @media (prefers-reduced-motion: reduce) {
   .deck-slide, .stage-wrap, .bar, .toc, .qr, .help, .progress span { transition: none; }
+}
+
+/* ---- 인쇄 · PDF: A4 가로 한 쪽에 한 장씩 (학부모 배부용) ---- */
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  html, body, html.reading, html.reading body { height: auto !important; overflow: visible !important; background: #fff; }
+  .bar, .toc, .qr, .help, .scrim, .rotate-hint { display: none !important; }
+  .stage-wrap { position: static !important; padding: 0 !important; }
+  .stage { position: static !important; width: auto !important; height: auto !important; transform: none !important; }
+  .deck-slide {
+    position: relative !important; opacity: 1 !important; visibility: visible !important;
+    transform: none !important; transition: none !important; outline: 0 !important;
+    aspect-ratio: auto !important; overflow: visible !important; margin: 0 !important;
+    padding-top: 8mm; break-after: page; break-inside: avoid;
+  }
+  .deck-slide:last-child { break-after: auto; }
+  /* 1280px → 인쇄 폭 277mm(1047px) */
+  .deck-slide .slide {
+    zoom: .818; transform: none !important; box-shadow: none;
+    outline: 1px solid rgba(31, 46, 42, .25);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .deck-slide::after {
+    content: attr(data-page) "  ·  " attr(data-title);
+    display: block; margin-top: 4mm;
+    font: 500 11px/1.4 var(--v-font); color: var(--v-ink-soft);
+  }
 }

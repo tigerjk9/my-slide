@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 반 독서 습관 만들기 · 학부모 설명회</title>
 <meta name="description" content="우리 반 독서 습관 만들기 — 학부모 설명회 · 닷커넥터(김진관) · 2026년 10월 13일 (화)">
-<meta name="generator" content="build.js (2026-12-12T01:39:02.388Z)">
+<meta name="generator" content="build.js (2026-12-19T04:39:29.029Z)">
+<meta name="theme-color" content="#121b17">
+<!-- 메신저 공유 미리보기. 배포 주소가 정해지지 않아 og:url·og:image(절대 주소가 필요)는 넣지 않았다. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="우리 반 독서 습관 만들기 · 학부모 설명회">
+<meta property="og:description" content="학부모 설명회 발표 자료입니다. 닷커넥터(김진관) · 2026년 10월 13일 (화)">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23121b17'/%3E%3Crect x='6' y='9' width='5' height='16' fill='%232e5c49'/%3E%3Crect x='12' y='6' width='4' height='19' fill='%23a8442b'/%3E%3Crect x='17' y='10' width='5' height='15' fill='%23dfae55'/%3E%3Cpath d='M23 25h3l-1.5-14h-3z' fill='%23f6f1e6'/%3E%3Crect x='4' y='25' width='24' height='2' fill='%23f6f1e6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
@@ -23,7 +31,7 @@
   --ink: #1f2e2a;          /* 먹 */
   --ink-soft: #5c6c66;     /* 연한 먹 */
   --forest: #2e5c49;       /* 짙은 초록 */
-  --clay: #c2573b;         /* 붉은 흙 */
+  --clay: #a8442b;         /* 붉은 흙 — 종이 위 작은 글자도 읽히게(4.5:1 이상) 어둡게 잡았다 */
   --honey: #dfae55;        /* 꿀색 */
   --line: rgba(31, 46, 42, 0.18);
   --font-display: "Noto Serif KR", "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
@@ -154,7 +162,7 @@ body.slide-preview {
   --v-dusk: #121b17;
   --v-dusk-2: #1a2621;
   --v-honey: #dfae55;
-  --v-clay: #c2573b;
+  --v-clay: #a8442b; /* assets/slide-theme.css 의 --clay 와 같은 값 */
   --v-ink: #1f2e2a;
   --v-ink-soft: #5c6c66;
   --v-line: rgba(246, 241, 230, 0.14);
@@ -218,14 +226,14 @@ body.chrome-hidden .bar { transform: translateY(100%); }
   color: rgba(246, 241, 230, .75);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.counter { font: 500 13px/1 var(--v-font); color: rgba(246, 241, 230, .55); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.counter { font: 500 13px/1 var(--v-font); color: rgba(246, 241, 230, .72); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .bar-center { display: flex; gap: 8px; }
 .bar-right  { display: flex; justify-content: flex-end; gap: 8px; }
 
 .nav-btn, .tool-btn, .toc-item, .link-btn { font-family: inherit; cursor: pointer; }
 .nav-btn, .tool-btn {
-  height: 34px; border: 1px solid rgba(246, 241, 230, .22); border-radius: 2px;
+  height: 34px; border: 1px solid rgba(246, 241, 230, .45); border-radius: 2px; /* 테두리도 배경과 3:1 이상 */
   background: transparent; color: var(--v-cream);
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
@@ -254,7 +262,13 @@ body.chrome-hidden .bar { transform: translateY(100%); }
   z-index: 30;
 }
 .toc.is-open { transform: none; visibility: visible; transition-delay: 0s; }
-.toc-head { padding: 36px 32px 24px; border-bottom: 3px solid var(--v-ink); }
+.toc-head { position: relative; padding: 36px 56px 24px 32px; border-bottom: 3px solid var(--v-ink); }
+.toc-close {
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0;
+  border: 0; background: transparent; color: var(--v-ink-soft);
+  font: 400 26px/1 var(--v-font); cursor: pointer;
+}
+.toc-close:hover { color: var(--v-ink); }
 .toc-kicker { margin: 0; font: 700 12px/1 var(--v-font); letter-spacing: .22em; color: var(--v-clay); }
 .toc-title  { margin: 12px 0 0; font: 900 24px/1.25 var(--v-serif); letter-spacing: -.01em; word-break: keep-all; }
 .toc-meta   { margin: 14px 0 0; font-size: 13px; color: var(--v-ink-soft); }
@@ -271,6 +285,9 @@ body.chrome-hidden .bar { transform: translateY(100%); }
 .toc-num { font: 700 14px/1 var(--v-serif); letter-spacing: .06em; color: var(--v-ink-soft); }
 .toc-item.is-current, .toc-item.is-current .toc-num { color: var(--v-clay); }
 .toc-item.is-current { font-weight: 700; }
+.toc-foot { padding: 14px 32px 18px; border-top: 1px solid rgba(31, 46, 42, .12); }
+.toc-foot .link-btn { margin-top: 0; min-height: 44px; }
+.toc-foot-note { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--v-ink-soft); word-break: keep-all; }
 
 /* ---- QR 말풍선 ---- */
 .qr {
@@ -294,6 +311,20 @@ body.chrome-hidden .bar { transform: translateY(100%); }
   color: var(--v-ink); font-size: 13px;
   text-decoration: underline; text-underline-offset: 3px;
 }
+.qr-actions { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+
+/* 투사 화면용: QR 을 화면 가운데 크게 */
+.qr.is-big {
+  left: 0; right: 0; top: 0; bottom: var(--bar-h); width: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 3vh 24px; box-sizing: border-box; border: 0; text-align: center;
+}
+.qr.is-big .qr-code { padding: 2vh; }
+.qr.is-big .qr-code svg { width: min(58vh, 80vw); height: min(58vh, 80vw); }
+.qr.is-big .qr-url  { max-width: 80vw; font-size: clamp(13px, 2.2vh, 22px); }
+.qr.is-big .qr-hint { max-width: 80vw; font: 700 clamp(16px, 3.2vh, 32px)/1.4 var(--v-serif); }
+.qr.is-big .qr-actions { justify-content: center; }
+.qr.is-big .link-btn { font-size: clamp(13px, 1.8vh, 18px); }
 
 /* ---- 단축키 도움말 ---- */
 .help {
@@ -339,8 +370,23 @@ body.chrome-hidden .bar { transform: translateY(100%); }
 }
 .rotate-hint.is-dismissed, body.chrome-hidden .rotate-hint { display: none; }
 
+/* ---- 휴대폰 세로: 장을 위아래로 이어 붙여 내려 읽기 (viewer.js 가 html.reading 을 붙인다) ---- */
+html.reading, html.reading body { height: auto; overflow: visible; }
+html.reading body { overflow-x: hidden; }
+/* 아래 여백: 마지막 장도 화면 맨 위까지 올라오게(장 높이 = (화면 폭 − 24px) × 9/16) */
+html.reading .stage-wrap { position: static; padding: 12px 12px max(calc(var(--bar-h) + 96px), calc(100vh - (100vw - 24px) * .5625 - 12px)); }
+html.reading .stage { position: static; width: auto; height: auto; transform: none; will-change: auto; }
+html.reading .deck-slide {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  margin-bottom: 12px; scroll-margin-top: 12px;
+  opacity: 1; visibility: visible; transform: none; transition: none;
+}
+html.reading .deck-slide .slide { transform: scale(var(--fit, .3)); transform-origin: 0 0; }
+html.reading .deck-slide.is-active { outline: 2px solid var(--v-honey); outline-offset: 3px; }
+
 /* ---- 터치 화면: 손가락으로 누르기 쉬운 크기(44px) ---- */
 @media (pointer: coarse), (max-width: 640px) {
+  .link-btn { min-height: 44px; }
   .nav-btn { width: 44px; height: 44px; }
   .tool-btn { height: 44px; }
   .help-btn { width: 44px; }
@@ -365,6 +411,33 @@ body.chrome-hidden .bar { transform: translateY(100%); }
 
 @media (prefers-reduced-motion: reduce) {
   .deck-slide, .stage-wrap, .bar, .toc, .qr, .help, .progress span { transition: none; }
+}
+
+/* ---- 인쇄 · PDF: A4 가로 한 쪽에 한 장씩 (학부모 배부용) ---- */
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  html, body, html.reading, html.reading body { height: auto !important; overflow: visible !important; background: #fff; }
+  .bar, .toc, .qr, .help, .scrim, .rotate-hint { display: none !important; }
+  .stage-wrap { position: static !important; padding: 0 !important; }
+  .stage { position: static !important; width: auto !important; height: auto !important; transform: none !important; }
+  .deck-slide {
+    position: relative !important; opacity: 1 !important; visibility: visible !important;
+    transform: none !important; transition: none !important; outline: 0 !important;
+    aspect-ratio: auto !important; overflow: visible !important; margin: 0 !important;
+    padding-top: 8mm; break-after: page; break-inside: avoid;
+  }
+  .deck-slide:last-child { break-after: auto; }
+  /* 1280px → 인쇄 폭 277mm(1047px) */
+  .deck-slide .slide {
+    zoom: .818; transform: none !important; box-shadow: none;
+    outline: 1px solid rgba(31, 46, 42, .25);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .deck-slide::after {
+    content: attr(data-page) "  ·  " attr(data-title);
+    display: block; margin-top: 4mm;
+    font: 500 11px/1.4 var(--v-font); color: var(--v-ink-soft);
+  }
 }
 </style>
 </head>
@@ -579,12 +652,13 @@ body.chrome-hidden .bar { transform: translateY(100%); }
 </nav>
 
 <div class="rotate-hint" id="rotateHint" role="note">
-  <p class="rotate-text"><strong>휴대폰을 가로로 돌리면 슬라이드가 크게 보여요.</strong><br>화면을 좌우로 밀면 앞뒤 장으로 넘어가요.</p>
+  <p class="rotate-text"><strong>화면을 아래로 내리면 다음 장이 이어집니다.</strong><br>휴대폰을 가로로 돌리면 한 장씩 크게 볼 수 있습니다.</p>
   <button type="button" class="rotate-close" id="rotateClose" aria-label="안내 닫기" title="안내 닫기">×</button>
 </div>
 
-<aside class="toc" id="toc" role="dialog" aria-modal="true" aria-label="목차" aria-hidden="true">
+<aside class="toc" id="toc" role="dialog" aria-label="목차" aria-hidden="true">
   <header class="toc-head">
+    <button type="button" class="toc-close" id="tocClose" aria-label="목차 닫기" title="목차 닫기 (Esc)">×</button>
     <p class="toc-kicker">학부모 설명회</p>
     <h2 class="toc-title">우리 반 독서 습관 만들기</h2>
     <p class="toc-meta">닷커넥터(김진관) · 2026년 10월 13일 (화)</p>
@@ -596,26 +670,35 @@ body.chrome-hidden .bar { transform: translateY(100%); }
     <li><button type="button" class="toc-item" data-go="3"><span class="toc-num">04</span><span class="toc-title">가정에서 함께하기</span></button></li>
     <li><button type="button" class="toc-item" data-go="4"><span class="toc-num">05</span><span class="toc-title">마무리와 질문</span></button></li>
   </ol>
+  <footer class="toc-foot">
+    <button type="button" class="link-btn" id="printBtn">인쇄 · PDF로 저장</button>
+    <p class="toc-foot-note">A4 가로 한 쪽에 한 장씩 나옵니다. 학부모님께 나눠 드릴 때 씁니다.</p>
+  </footer>
 </aside>
 
-<aside class="qr" id="qr" role="dialog" aria-modal="true" aria-label="현재 페이지 QR 코드" aria-hidden="true" tabindex="-1">
+<aside class="qr" id="qr" role="dialog" aria-label="현재 페이지 QR 코드" aria-hidden="true" tabindex="-1">
   <div class="qr-code" id="qrCode"></div>
   <p class="qr-url" id="qrUrl"></p>
   <p class="qr-hint" id="qrHint">휴대전화 카메라로 스캔하면 이 발표 페이지가 열립니다.</p>
-  <button type="button" class="link-btn" id="copyBtn">주소 복사</button>
+  <div class="qr-actions">
+    <button type="button" class="link-btn" id="copyBtn">주소 복사</button>
+    <button type="button" class="link-btn" id="qrBigBtn" aria-pressed="false" title="투사 화면에 QR을 크게 띄웁니다">크게 보기</button>
+  </div>
 </aside>
 
-<aside class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+<aside class="help" id="help" role="dialog" aria-labelledby="helpTitle" aria-hidden="true">
   <h2 class="help-title" id="helpTitle">이렇게 넘겨 보세요</h2>
   <dl class="help-list">
-    <dt><kbd>→</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd></dt><dd>다음 장</dd>
-    <dt><kbd>←</kbd> <kbd>PageUp</kbd> <kbd>Backspace</kbd></dt><dd>이전 장</dd>
+    <dt><kbd>→</kbd> <kbd>↓</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd></dt><dd>다음 장</dd>
+    <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>PageUp</kbd> <kbd>Backspace</kbd></dt><dd>이전 장</dd>
     <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>첫 장 · 마지막 장</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> …</dt><dd>그 번호의 장으로 바로 가기</dd>
     <dt><kbd>F</kbd></dt><dd>전체화면 켜기 · 끄기</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>P</kbd></dt><dd>인쇄 · PDF 저장 (한 쪽에 한 장)</dd>
     <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd></dt><dd>목차가 열려 있을 때 장 고르기</dd>
     <dt><kbd>Esc</kbd></dt><dd>열린 창 닫기</dd>
     <dt><kbd>?</kbd></dt><dd>이 도움말 열기 · 닫기</dd>
-    <dt>휴대폰 · 태블릿</dt><dd>화면을 좌우로 밀어 넘기기</dd>
+    <dt>휴대폰 · 태블릿</dt><dd>화면을 좌우로 밀어 넘기기 · 휴대폰을 세로로 들면 아래로 내려 읽기</dd>
   </dl>
   <button type="button" class="link-btn" id="helpClose">닫기</button>
 </aside>
@@ -629,7 +712,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <script>
 window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부모 설명회","presenter":"닷커넥터(김진관)","date":"2026년 10월 13일 (화)","slides":[{"file":"01-표지.html","title":"표지"},{"file":"02-왜-독서-습관인가.html","title":"왜 독서 습관인가"},{"file":"03-우리-반-실천-계획.html","title":"우리 반 실천 계획"},{"file":"04-가정에서-함께하기.html","title":"가정에서 함께하기"},{"file":"05-마무리와-질문.html","title":"마무리와 질문"}]};
 /* ===== viewer/viewer.js ===== */
-/* viewer/viewer.js — 발표 페이지 동작(화살표·목차·QR·전체화면·도움말). build.js 가 index.html 안에 끼워 넣는다. */
+/* viewer/viewer.js — 발표 페이지 동작(화살표·목차·QR·전체화면·도움말·내려 읽기·인쇄). build.js 가 index.html 안에 끼워 넣는다. */
 (function () {
   'use strict';
 
@@ -658,6 +741,8 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
   const qrUrl = $('qrUrl');
   const qrHint = $('qrHint');
   const copyBtn = $('copyBtn');
+  const qrBigBtn = $('qrBigBtn');
+  const printBtn = $('printBtn');
   const help = $('help');
   const helpClose = $('helpClose');
   const rotateHint = $('rotateHint');
@@ -666,6 +751,10 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
 
   let current = -1;
   let hideTimer = 0;
+  let reading = false; // 휴대폰 세로: 장을 위아래로 이어 붙여 내려 읽는다
+  const readingQuery = window.matchMedia('(orientation: portrait) and (max-width: 699px)');
+  const canHover = window.matchMedia('(hover: hover)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   if (!total) {
     counter.textContent = '0 / 0';
@@ -674,6 +763,11 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
 
   /* ---------- 화면 맞춤: 1280×720 무대를 통째로 축소·확대 ---------- */
   function fit() {
+    if (reading) { // 내려 읽기: 장마다 화면 폭에 맞춘다
+      stage.style.transform = '';
+      stage.style.setProperty('--fit', String(stage.clientWidth / SLIDE_W));
+      return;
+    }
     const scale = Math.min(wrap.clientWidth / SLIDE_W, wrap.clientHeight / SLIDE_H);
     stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
   }
@@ -687,14 +781,15 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
     return Number.isFinite(n) ? n - 1 : 0;
   }
 
-  function go(target) {
+  // scroll: 내려 읽기에서 그 장으로 화면을 옮길지(스크롤로 장이 바뀐 때는 false)
+  function go(target, { scroll = true, behavior = 'smooth' } = {}) {
     const index = Math.max(0, Math.min(total - 1, target));
-    if (index === current) return;
+    if (index === current) { if (reading && scroll) scrollToSlide(index, behavior); return; }
 
     stage.dataset.dir = index > current ? 'next' : 'prev';
     slides.forEach((el, i) => {
       el.classList.toggle('is-active', i === index);
-      el.setAttribute('aria-hidden', String(i !== index));
+      el.setAttribute('aria-hidden', String(!reading && i !== index));
     });
     current = index;
 
@@ -710,6 +805,7 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
       try { history.replaceState(null, '', hash); } catch (err) { location.hash = hash; }
     }
     if (isOpen(qr)) renderQr(); // 주소가 바뀌었으니 QR도 새로 그린다
+    if (reading && scroll) scrollToSlide(index, behavior);
   }
   const next = () => go(current + 1);
   const prev = () => go(current - 1);
@@ -717,6 +813,7 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
   prevBtn.addEventListener('click', prev);
   nextBtn.addEventListener('click', next);
   window.addEventListener('hashchange', () => go(indexFromHash()));
+  slides.forEach((el, i) => { el.dataset.page = `${i + 1} / ${total}`; }); // 인쇄할 때 쪽 아래에 찍는 번호
 
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -736,20 +833,66 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
       case 'Escape': closeAll(true); break;
       case 'f': case 'F': toggleFullscreen(); break;
       case '?': e.preventDefault(); togglePanel(help, helpBtn); break;
-      default: break;
+      default:
+        if (/^[1-9]$/.test(e.key) && Number(e.key) <= total) go(Number(e.key) - 1); // 숫자 키: 그 장으로
+        break;
     }
   });
 
-  // 터치: 좌우로 밀어서 넘기기
-  let touchStartX = null;
-  wrap.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
-  wrap.addEventListener('touchend', (e) => {
-    if (touchStartX === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    touchStartX = null;
-    if (Math.abs(dx) < 50) return;
-    if (dx < 0) next(); else prev();
+  // 터치: 좌우로 밀어서 넘기기(위아래로 미는 것은 내려 읽기 스크롤로 둔다)
+  function onSwipe(el, handler) {
+    let start = null;
+    el.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; start = [t.clientX, t.clientY]; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (!start) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start[0];
+      const dy = t.clientY - start[1];
+      start = null;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) handler(dx);
+    }, { passive: true });
+  }
+  onSwipe(wrap, (dx) => { if (dx < 0) next(); else prev(); });
+
+  /* ---------- 휴대폰 세로: 내려 읽기 ---------- */
+  let programmatic = false; // 버튼·키로 옮기는 동안에는 스크롤 위치로 장을 다시 고르지 않는다
+  let releaseTimer = 0;
+  function holdScroll() {
+    programmatic = true;
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { programmatic = false; }, 200);
+  }
+  function scrollToSlide(i, behavior) {
+    holdScroll();
+    slides[i].scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : behavior });
+  }
+  // 화면 위쪽(장 높이의 절반 지점)에 걸친 장이 지금 장
+  function slideAtScroll() {
+    const line = 12 + slides[0].getBoundingClientRect().height / 2;
+    const i = slides.findIndex((el) => el.getBoundingClientRect().bottom > line);
+    return i === -1 ? total - 1 : i;
+  }
+  let scrollFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (!reading) return;
+    if (programmatic) { holdScroll(); return; }
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      if (!reading || programmatic) return; // 화면을 돌리는 중이면 이미 한 장씩 보기로 바뀌었을 수 있다
+      go(slideAtScroll(), { scroll: false });
+    });
   }, { passive: true });
+  function setReading(on) {
+    reading = on;
+    document.documentElement.classList.toggle('reading', on);
+    slides.forEach((el, i) => el.setAttribute('aria-hidden', String(!on && i !== current)));
+    fit();
+    if (on && current >= 0) scrollToSlide(current, 'auto');
+  }
+  const onReadingChange = () => setReading(readingQuery.matches);
+  if (readingQuery.addEventListener) readingQuery.addEventListener('change', onReadingChange);
+  else readingQuery.addListener(onReadingChange); // 옛 사파리
 
   /* ---------- 목차·QR·도움말 패널 ---------- */
   const PANELS = [[toc, tocBtn], [qr, qrBtn], [help, helpBtn]];
@@ -762,6 +905,7 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
     panel.classList.toggle('is-open', open);
     panel.setAttribute('aria-hidden', String(!open));
     btn.setAttribute('aria-expanded', String(open));
+    if (panel === qr && !open) setQrBig(false); // 다음에 열 때는 작은 말풍선부터
     scrim.hidden = !anyOpen();
     if (open) { showChrome(); clearTimeout(hideTimer); } else { armHide(); }
   }
@@ -788,18 +932,16 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
     return Array.from(panel.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])'))
       .filter((el) => !el.disabled && el.getClientRects().length);
   }
-  // 패널이 열려 있으면 Tab·Shift+Tab 이 패널 안에서만 돈다
+  // 패널이 열려 있으면 Tab·Shift+Tab 이 패널과 아래 조작 막대 안에서만 돈다.
+  // 패널은 모달이 아니다: 목차·QR을 연 채로 막대의 ← → 로 장을 넘길 수 있다(QR 주소도 따라 바뀐다).
   function trapFocus(e) {
     const panel = openPanel();
     if (!panel) return;
-    const items = focusables(panel);
-    if (!items.length) { e.preventDefault(); panel.focus(); return; }
+    const items = focusables(panel).concat(focusables(bar));
+    e.preventDefault();
     const i = items.indexOf(document.activeElement);
-    const last = items.length - 1;
-    if (i === -1 || (!e.shiftKey && i === last) || (e.shiftKey && i === 0)) {
-      e.preventDefault();
-      items[i === -1 ? 0 : (e.shiftKey ? last : 0)].focus();
-    }
+    const n = items.length;
+    items[i === -1 ? 0 : (i + (e.shiftKey ? n - 1 : 1)) % n].focus();
   }
   // 목차가 열려 있을 때 ↑ ↓ Home End 는 장을 넘기지 않고 목차 항목 사이를 움직인다
   function moveInToc(key) {
@@ -816,6 +958,9 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
   qrBtn.addEventListener('click', () => togglePanel(qr, qrBtn));
   helpBtn.addEventListener('click', () => togglePanel(help, helpBtn));
   helpClose.addEventListener('click', () => closeAll(true));
+  $('tocClose').addEventListener('click', () => closeAll(true));
+  onSwipe(toc, (dx) => { if (dx > 0) closeAll(true); }); // 목차를 오른쪽으로 밀어 닫기
+  printBtn.addEventListener('click', () => { closeAll(); tocBtn.focus(); window.print(); });
   scrim.addEventListener('click', () => closeAll(true));
   toc.addEventListener('click', (e) => {
     const item = e.target.closest('.toc-item');
@@ -885,6 +1030,14 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
     }
   }
 
+  // 투사 화면용 크게 보기
+  function setQrBig(on) {
+    qr.classList.toggle('is-big', on);
+    qrBigBtn.setAttribute('aria-pressed', String(on));
+    qrBigBtn.textContent = on ? '작게 보기' : '크게 보기';
+  }
+  qrBigBtn.addEventListener('click', () => setQrBig(!qr.classList.contains('is-big')));
+
   copyBtn.addEventListener('click', async () => {
     const original = '주소 복사';
     try {
@@ -922,7 +1075,8 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
     clearTimeout(hideTimer);
     if (!document.fullscreenElement || anyOpen()) return;
     hideTimer = setTimeout(() => {
-      if (bar.matches(':hover')) { armHide(); return; }
+      // 마우스가 막대 위에 있으면 기다린다. 터치 화면은 누른 뒤에도 :hover 가 남으므로 보지 않는다.
+      if (canHover.matches && bar.matches(':hover')) { armHide(); return; }
       document.body.classList.add('chrome-hidden');
     }, HIDE_CHROME_AFTER);
   }
@@ -931,7 +1085,8 @@ window.DECK = {"title":"우리 반 독서 습관 만들기","subtitle":"학부�
   });
 
   /* ---------- 시작 ---------- */
-  go(indexFromHash());
+  setReading(readingQuery.matches);
+  go(indexFromHash(), { behavior: 'auto' });
 })();
 </script>
 </body>
