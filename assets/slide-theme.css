@@ -10,7 +10,7 @@
   --ink: #1f2e2a;          /* 먹 */
   --ink-soft: #5c6c66;     /* 연한 먹 */
   --forest: #2e5c49;       /* 짙은 초록 */
-  --clay: #c2573b;         /* 붉은 흙 */
+  --clay: #a8442b;         /* 붉은 흙 — 종이 위 작은 글자도 읽히게(4.5:1 이상) 어둡게 잡았다 */
   --honey: #dfae55;        /* 꿀색 */
   --line: rgba(31, 46, 42, 0.18);
   --font-display: "Noto Serif KR", "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
