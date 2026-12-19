@@ -5,7 +5,7 @@
  *   node .claude/skills/share-deck/scripts/verify.js [--out <dir>] [--index <index.html>]
  *
  * 1) 슬라이드별 스크린샷(slide-N.png)과 toc.png, qr.png, fullscreen.png, mobile.png 를 찍는다.
- * 2) 좌우 화살표·Home/End·해시 진입·목차·QR·전체화면·자동 숨김 동작을 점검한다.
+ * 2) 좌우 화살표·Home/End·해시 진입·목차·QR(크게 보기)·전체화면·자동 숨김·인쇄 쪽수·휴대폰 내려 읽기를 점검한다.
  * 3) 슬라이드(1280×720) 밖으로 나간 글 요소를 찾아 overflow 로 보고한다.
  *
  * Playwright 를 찾지 못하면 헤드리스 Chrome/Edge 로 슬라이드 스크린샷만 찍는다.
@@ -158,6 +158,18 @@ async function run(pw) {
   check('장을 넘기면 QR 주소 갱신', (await page.textContent('#qrUrl')).endsWith('#2'), await page.textContent('#qrUrl'));
   await page.keyboard.press('Escape'); await wait(400);
   check('Escape 로 QR 닫힘', !(await has('#qr', 'is-open')));
+  if (await page.$('#qrBigBtn')) {
+    await page.click('#qrBtn'); await wait(500); await page.click('#qrBigBtn'); await wait(500);
+    await page.screenshot({ path: path.join(OUT, 'qr-big.png') });
+    const big = await page.$eval('#qrCode svg', (el) => Math.round(el.getBoundingClientRect().width));
+    check('[QR] 크게 보기', big >= 400, `${big}px`);
+    await page.keyboard.press('Escape'); await wait(400);
+  }
+
+  // 인쇄 · PDF: 장마다 한 쪽
+  const pdf = await page.pdf({ path: path.join(OUT, 'handout.pdf'), preferCSSPageSize: true, printBackground: true });
+  const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  check('인쇄 · PDF 가 장마다 한 쪽', pages === slideCount, `${pages}쪽 → handout.pdf`);
 
   // 전체화면 + 자동 숨김
   await page.click('#fsBtn'); await wait(800);
@@ -181,6 +193,8 @@ async function run(pw) {
 
   await page.setViewportSize({ width: 390, height: 844 }); await wait(700);
   await page.screenshot({ path: path.join(OUT, 'mobile.png') });
+  check('휴대폰 세로에서 내려 읽기(장이 위아래로 이어짐)', await page.evaluate(() => document.documentElement.classList.contains('reading') &&
+    [...document.querySelectorAll('.deck-slide')].every((el) => getComputedStyle(el).visibility === 'visible')));
   check('좁은 화면에서 버튼이 보임', await page.evaluate(() => ['tocBtn', 'qrBtn', 'fsBtn'].every((id) => {
     const r = document.getElementById(id).getBoundingClientRect();
     return r.width > 0 && r.right <= window.innerWidth;
